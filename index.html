@@ -132,6 +132,10 @@ const send = payload => new Promise((ok, no) =>
 async function handle(files){
   files = [...files];
   if (!files.length || busy) return;
+  if (typeof google === 'undefined' || !google.script) {
+    setMsg('หน้านี้ต้องเปิดผ่านลิงก์เว็บแอปที่ลงท้ายด้วย /exec เท่านั้น (เปิดไฟล์ตรง ๆ จะอัปโหลดไม่ได้)');
+    fileIn.value = ''; return;
+  }
   busy = true; drop.classList.add('busy'); setMsg('');
   let sent = 0;
   for (const f of files) {
