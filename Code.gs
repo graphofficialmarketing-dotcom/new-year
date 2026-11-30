@@ -3,7 +3,7 @@
  * ใส่ ID ของโฟลเดอร์ Google Drive ที่จะเก็บรูป
  * (ดูได้จากลิงก์โฟลเดอร์: https://drive.google.com/drive/folders/【ID อยู่ตรงนี้】)
  */
-const FOLDER_ID = 'ใส่_ID_โฟลเดอร์_ตรงนี้';
+const FOLDER_ID = '1LmgKVF_OB19S_C-XyFecjwtystVGZq9Q';
 
 // ขนาดไฟล์สูงสุดต่อรูป (MB)
 const MAX_MB = 20;
