@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>กล่องรับรูปภาพ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, plain, reassuring — "drop it in, it's private"
+   IDEA: a red post box; photos go into the slot and nobody can reach back in
+   PICTURE: the drop slot itself, big, is the upload zone
+   COLOUR and TYPE: postbox red field, white card, sunny yellow accent; Anuphan
+   LAYOUT: red band with title, slot card on top of it, owner gallery below */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#170f0e);--ink:light-dark(#1d1514,#f6ecea);--mute:light-dark(#6b5b59,#bba9a6);
+--red:light-dark(#d23a2a,#b3372a);--red2:light-dark(#a92719,#7e2318);--card:light-dark(#ffffff,#241917);
+--line:light-dark(#ecdcd9,#3e2d2a);--sun:#ffc93c;--ok:light-dark(#1f7a4a,#5cc98c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+.top{background:linear-gradient(180deg,var(--red),var(--red2));color:#fff;padding:clamp(28px,5vw,56px) max(5vw,16px) 120px}
+.wrap{max-width:820px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.1;margin:0 0 8px;text-wrap:balance;font-weight:700}
+.top p{margin:0;font-size:17px;opacity:.92;max-width:60ch}
+.card{max-width:820px;margin:-92px auto 0;background:var(--card);border-radius:22px;box-shadow:0 18px 50px rgb(0 0 0/.16);padding:clamp(18px,3vw,32px);position:relative}
+.band{padding:0 max(5vw,16px)}
+.drop{display:block;border:2.5px dashed var(--line);border-radius:18px;padding:28px 18px 24px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--red);background:light-dark(#fff6f4,#2d1d1a)}
+.drop:focus-within{outline:3px solid var(--sun);outline-offset:3px}
+.slot{width:min(300px,80%);height:auto;display:block;margin:0 auto 14px}
+.drop b{display:block;font-size:22px;line-height:1.3}
+.drop span{color:var(--mute);font-size:15px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+label.f{display:block;font-weight:500;margin:20px 0 6px}
+input[type=text]{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);min-height:48px}
+input[type=text]:focus{outline:3px solid var(--sun);border-color:var(--red)}
+.note{display:flex;gap:10px;align-items:flex-start;margin-top:18px;padding:12px 14px;border-radius:12px;background:light-dark(#fff8e1,#2e2612);font-size:15px}
+.note svg{flex:none;margin-top:3px}
+ul.q{list-style:none;margin:16px 0 0;padding:0}
+ul.q li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+ul.q li .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ul.q li .s{white-space:nowrap;font-weight:500}
+.s.ok{color:var(--ok)}.s.err{color:var(--red)}
+.msg{margin-top:14px;font-size:15px;color:var(--mute)}
+.admin{max-width:1100px;margin:48px auto 64px}
+.admin h2{font-size:28px;margin:0 0 4px;line-height:1.2}
+.admin .sub{color:var(--mute);margin:0 0 20px}
+.person{margin:28px 0 0}
+.person h3{font-size:18px;margin:0 0 10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.person h3 small{color:var(--mute);font-weight:400;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.grid a{display:block;border-radius:12px;overflow:hidden;background:var(--line);aspect-ratio:1;position:relative}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}
+.grid a span{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;font-size:13px;color:#fff;background:linear-gradient(transparent,rgb(0 0 0/.6));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{padding:28px;border:1.5px dashed var(--line);border-radius:14px;color:var(--mute);text-align:center}
+.hide{display:none}
+@media(prefers-reduced-motion:no-preference){.drop.busy .env{animation:in 1.2s ease-in infinite}}
+@keyframes in{0%{transform:translateY(-26px);opacity:0}30%{opacity:1}100%{transform:translateY(34px);opacity:0}}
+@media(max-width:600px){.top{padding-bottom:110px}.grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>ส่งรูปเข้ากล่องได้เลย</h1>
+  <p>อัปโหลดรูปของคุณที่นี่ รูปจะส่งถึงเจ้าของกล่องโดยตรง คนอื่นที่ส่งรูปจะมองไม่เห็นรูปของคุณ และคุณก็จะไม่เห็นรูปของคนอื่นเช่นกัน</p>
+</div></header>
+
+<div class="band">
+<main class="card" id="uploader">
+  <label class="drop" id="drop">
+    <svg class="slot" viewBox="0 0 300 150" aria-hidden="true">
+      <rect x="20" y="40" width="260" height="104" rx="22" fill="var(--red)"/>
+      <rect x="20" y="40" width="260" height="20" rx="10" fill="#fff" opacity=".14"/>
+      <rect x="62" y="74" width="176" height="18" rx="9" fill="#2a0d08"/>
+      <rect x="62" y="74" width="176" height="5" rx="2.5" fill="#000" opacity=".35"/>
+      <g class="env">
+        <rect x="112" y="6" width="76" height="60" rx="6" fill="#fff" stroke="#d9c7c4"/>
+        <rect x="120" y="14" width="60" height="38" rx="3" fill="var(--sun)"/>
+        <circle cx="134" cy="26" r="6" fill="#fff" opacity=".85"/>
+        <path d="M120 52 L142 32 L156 44 L166 36 L180 52 Z" fill="#e08a1e"/>
+      </g>
+      <rect x="20" y="92" width="260" height="52" rx="0" fill="var(--red)"/>
+      <rect x="20" y="122" width="260" height="22" rx="11" fill="var(--red2)"/>
+    </svg>
+    <b id="dropTitle">แตะเพื่อเลือกรูป หรือลากรูปมาวาง</b>
+    <span>เลือกได้หลายรูปพร้อมกัน · JPG, PNG, WEBP, GIF, HEIC · ไม่เกิน 20 MB ต่อรูป · รองรับรูปจาก iPhone (HEIC)</span>
+    <input type="file" id="file" accept="image/*" multiple>
+  </label>
+
+  <label class="f" for="sender">ชื่อของคุณ (ไม่บังคับ)</label>
+  <input type="text" id="sender" maxlength="60" placeholder="เช่น น้องมายด์ ฝ่ายบัญชี" autocomplete="name">
+
+  <ul class="q" id="queue" aria-live="polite"></ul>
+  <p class="msg" id="msg"></p>
+
+  <div class="note">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 0 1 6 0v3Z"/></svg>
+    <div>รูปที่ส่งแล้วจะเก็บใน Google Drive ของเจ้าของกล่อง เห็นได้เฉพาะเจ้าของเท่านั้น หน้านี้แสดงแค่ชื่อไฟล์ที่คุณเพิ่งส่ง</div>
+  </div>
+</main>
+</div>
+
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const drop = $('drop'), fileIn = $('file'), queue = $('queue'), msg = $('msg');
+const MAX = 20 * 1048576;
+let busy = false;
+try { const s = localStorage.getItem('sender'); if (s) $('sender').value = s; } catch(e) {}
+$('sender').addEventListener('change', e => { try { localStorage.setItem('sender', e.target.value.trim()); } catch(_) {} });
+
+const setMsg = t => { msg.textContent = t || ''; };
+function addRow(name){
+  const li = document.createElement('li');
+  li.innerHTML = '<span class="n"></span><span class="s">กำลังส่ง…</span>';
+  li.querySelector('.n').textContent = name;
+  queue.prepend(li);
+  return (text, cls) => { const s = li.querySelector('.s'); s.textContent = text; s.className = 's ' + (cls||''); };
+}
+const isImage = f => /^image\//.test(f.type) || /\.(heic|heif)$/i.test(f.name);
+const readB64 = f => new Promise((ok, no) => {
+  const r = new FileReader();
+  r.onload = () => ok(String(r.result).split(',')[1]);
+  r.onerror = () => no(new Error('อ่านไฟล์ไม่ได้'));
+  r.readAsDataURL(f);
+});
+const send = payload => new Promise((ok, no) =>
+  google.script.run.withSuccessHandler(ok).withFailureHandler(no).uploadFile(payload));
+
+async function handle(files){
+  files = [...files];
+  if (!files.length || busy) return;
+  busy = true; drop.classList.add('busy'); setMsg('');
+  let sent = 0;
+  for (const f of files) {
+    const done = addRow(f.name);
+    if (!isImage(f)) { done('รับเฉพาะไฟล์รูปภาพ', 'err'); continue; }
+    if (f.size > MAX) { done('ไฟล์ใหญ่เกิน 20 MB', 'err'); continue; }
+    try {
+      const base64 = await readB64(f);
+      let type = f.type || (/\.heif$/i.test(f.name) ? 'image/heif' : 'image/heic');
+      await send({ base64, type, name: f.name, sender: $('sender').value.trim() });
+      done('ส่งแล้ว ✓', 'ok'); sent++;
+    } catch(e) {
+      done((e && e.message) ? e.message.replace(/^Error:\s*/, '') : 'ส่งไม่สำเร็จ', 'err');
+    }
+  }
+  busy = false; drop.classList.remove('busy'); fileIn.value = '';
+  if (sent) setMsg('ส่งเรียบร้อย ' + sent + ' รูป ขอบคุณค่ะ ส่งเพิ่มได้เรื่อย ๆ');
+}
+
+fileIn.addEventListener('change', () => handle(fileIn.files));
+['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => handle(e.dataTransfer.files));
+}
+</script>
+</body>
+</html>
