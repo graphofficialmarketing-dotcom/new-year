@@ -122,12 +122,16 @@ function addRow(name){
   return (text, cls) => { const s = li.querySelector('.s'); s.textContent = text; s.className = 's ' + (cls||''); };
 }
 const isImage = f => /^image\//.test(f.type) || /\.(heic|heif)$/i.test(f.name);
-const readB64 = f => new Promise((ok, no) => {
-  const r = new FileReader();
-  r.onload = () => ok(String(r.result).split(',')[1]);
-  r.onerror = () => no(new Error('อ่านไฟล์ไม่ได้'));
-  r.readAsDataURL(f);
-});
+// อ่านไฟล์เป็น base64 โดยไม่ใช้ FileReader (ใช้ได้แม้ iPhone เปิดโหมดล็อกดาวน์)
+const readB64 = async f => {
+  const buf = f.arrayBuffer ? await f.arrayBuffer() : await new Response(f).arrayBuffer();
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+};
 const send = async payload => {
   const r = await fetch(UPLOAD_URL, { method: 'POST', body: JSON.stringify(payload) });
   let j = null; try { j = await r.json(); } catch(e) {}
@@ -168,4 +172,3 @@ drop.addEventListener('drop', e => handle(e.dataTransfer.files));
 </script>
 </body>
 </html>
-
